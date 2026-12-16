@@ -1,0 +1,42 @@
+# PDF Insight
+
+Narzędzie do odczytu PDF, podsumowania i eksportu danych JSON. React 19, TypeScript strict, Vite, PDF.js, selektywny Tesseract OCR, Zod, Cloudflare Workers AI i Durable Objects.
+
+Demo: https://oyakovytskyi.github.io/pdf-insight/ (status wdrożenia w docs/project-memory/progress.md).
+API: https://pdf-insight-api.oyakovytskyi-pdf-insight.workers.dev/health
+
+## Uruchomienie
+
+Node 24. `npm ci`, skopiuj `.env.example` do `.env`, ustaw publiczny VITE_API_URL. `npm run dev`. Backend: `npx wrangler login`, `npm run api:dev -- --env local`. Produkcja: `npm run api:deploy`. Klucze API nie są wymagane: binding AI korzysta z uprawnień konta Cloudflare. Nie umieszczaj tokenu Cloudflare we frontendzie.
+
+`npm run check` sprawdza format, lint, typy, testy Vitest i build. `npm run test:e2e` uruchamia testy przeglądarki po instalacji Chromium (`npx playwright install chromium`).
+
+## Architektura
+
+```mermaid
+flowchart LR
+  PDF --> Browser[PDF.js / opcjonalny OCR]
+  Browser -->|tekst i numery stron| API[Worker: walidacja / limity]
+  API --> Budget[Durable Object: budżet dzienny]
+  API --> AI[Cloudflare Workers AI]
+  AI --> Zod[Walidacja + jedna ponowna próba]
+  Zod --> UI[React: wynik / JSON / eksport]
+```
+
+PDF pozostaje w przeglądarce. Wyodrębniony tekst trafia do Cloudflare Workers AI. Historia zawiera wyłącznie wyniki, jest dobrowolna i usuwalna. Model nie ma narzędzi ani dostępu do sekretów. Treść dokumentu jest niezaufanymi danymi w osobnej roli wiadomości. JSON schema i Zod ograniczają format; nie gwarantują prawdziwości ani pełnej odporności na prompt injection.
+
+## Decyzje i ograniczenia
+
+Osobny Worker jest konieczny, ponieważ GitHub Pages hostuje pliki statyczne. Wspólna Zod schema eliminuje rozbieżności kontraktu. Durable Object serializuje globalny budżet i limity klientów; CORS nie jest uwierzytelnianiem. Model Llama 3.3 70B udostępnia tryb JSON i jest dostępny przez binding Cloudflare bez osobnego klucza. Model ma ograniczone okno kontekstu: aplikacja odrzuca dokumenty ponad 40 000 znaków, zamiast cicho ucinać tekst. Pełne dzielenie/łączenie długich dokumentów jest odroczone.
+
+Maksymalnie 10 MB, 100 stron, OCR do 5 stron (polski/angielski), 90 s limit odczytu i 27 s limit oczekiwania AI. OCR i skomplikowane dokumenty mogą przekroczyć cel 30 s. Nieodczytane strony wymagają świadomej decyzji o niepełnej analizie. Odczyt tabel i kolumn jest heurystyczny; tekst z fragmentów PDF może wymagać weryfikacji. Rozpoznawanie skanów może mylić kwoty i daty. Strony mieszane z wystarczającą warstwą tekstową nie otrzymują dodatkowego OCR.
+
+Darmowa pula Cloudflare AI ma limit dzienny; wyczerpanie powoduje błąd usługi. Limit aplikacji wynosi 30 analiz dziennie i 3 na minutę na skrót adresu klienta. Anulowanie zatrzymuje oczekiwanie aplikacji; uruchomiona inferencja platformy może nadal się zakończyć. 14-dniowej dostępności nie można udowodnić w dniu publikacji.
+
+## CI/CD
+
+GitHub Actions wykonuje komplet kontroli i publikuje Pages dopiero po ich sukcesie. Backend wdraża administrator przez zalogowany Wrangler; automatyczny deploy backendu wymaga osobnego, ograniczonego tokenu w sekretach GitHub. Nie jest obecnie skonfigurowany. Vite base `/pdf-insight/`, PDF worker jest zasobem bundlera. Brak routera, brak problemu z bezpośrednimi ścieżkami.
+
+Inspiracja wizualna: ciemny redakcyjny układ briefu, limonkowy akcent, techniczne etykiety, cztery etapy. Dokumenty rekrutacyjne nie są publikowane.
+
+Szczegóły wymagań: docs/project-memory/requirements.md. Wyniki weryfikacji: docs/project-memory/progress.md. Zasady pracy: CLAUDE.md (AGENTS.md odsyła do tego samego źródła). AI_LOG.md zawiera rzeczywiste działania i błędy. Konfiguracje Claude są materiałem do przyszłej pracy; nie oznaczają wykonania sesji Claude Code.

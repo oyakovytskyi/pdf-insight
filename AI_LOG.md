@@ -9,3 +9,9 @@ Discovery: read all brief pages and all test pages, including the image-only ame
 Actual mistakes encountered: system python alias could not launch; bundled Python used instead. PyMuPDF was unavailable; switched to available pypdf and Poppler. Initial npm metadata query lacked network access; retried with authorized network access. No test or deployment success claimed at discovery stage.
 
 Prompts, implementation decisions, actual test results and reviews will be recorded as they occur. Credentials, confidential document contents, and recruitment correspondence are excluded.
+
+Implementation record: used shared Zod schema with semantic ISO/date/currency checks, client-derived filename/page metadata, controlled two-attempt validation, Cloudflare AI binding and durable usage budget. Switched from a separate OpenAI key to account-backed Workers AI after confirming Cloudflare authentication. Official model documentation was inspected; live model quality still requires validation.
+
+Actual review task prompt: “Perform the focused security/architecture review requested in section 17 … Read-only review … Identify concrete correctness/security issues, especially AI structured outputs, timeout/cancellation, durable budget, PDF resource bounds.” Codex review agent ran; Claude Code did not. Findings and corrections recorded in progress.md.
+
+Actual test actions: schema/metadata/retry/cancellation/file tests written and 18 passed; formatting/lint/typecheck/build passed. First provider-network test failed TLS before application response. Do not interpret that as AI quality evidence. Initial test dependency selection produced advisories; updated Vitest and obtained clean audit. Attempted Cloudflare test pool installation had incompatible Vitest peer version; did not force installation.
