@@ -88,8 +88,8 @@ it("requires the quote to occur on its cited page", () => {
   expect(quoteExists(input, 2, "Fee 9 000 PLN net.")).toBe(false);
 });
 it("grounds monetary values without inventing calculated gross", () => {
-  expect(amountInQuote(1250.5, "Fee 1 250,50 PLN net")).toBe(true);
-  expect(amountInQuote(1538.12, "Fee 1 250,50 PLN net")).toBe(false);
+  expect(amountInQuote(1250.5, "Fee 1 250,50 PLN net", "PLN")).toBe(true);
+  expect(amountInQuote(1538.12, "Fee 1 250,50 PLN net", "PLN")).toBe(false);
 });
 it("grounds dates with actual precision in Polish and English", () => {
   expect(dateInQuote("2027-04-01", "Od dnia 1 kwietnia 2027 r.", "pl")).toBe(

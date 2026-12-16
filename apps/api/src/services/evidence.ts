@@ -41,7 +41,7 @@ export function groundedResult(raw: unknown, input: AnalysisRequest): unknown {
   for (const amount of data.amounts)
     if (
       !quoteExists(input, amount.sourcePage, amount.sourceQuote) ||
-      !amountInQuote(amount.value, amount.sourceQuote)
+      !amountInQuote(amount.value, amount.sourceQuote, amount.currency)
     )
       return null;
   for (const date of data.dates)
@@ -92,7 +92,7 @@ export function evidenceIssues(raw: unknown, input: AnalysisRequest): string[] {
       issues.push(
         `amounts.${i}: quote not copied verbatim from stated source page`,
       );
-    else if (!amountInQuote(value.value, value.sourceQuote))
+    else if (!amountInQuote(value.value, value.sourceQuote, value.currency))
       issues.push(`amounts.${i}: monetary value does not match quote`);
   });
   data.dates.forEach((value, i) => {
