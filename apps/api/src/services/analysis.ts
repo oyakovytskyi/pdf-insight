@@ -42,16 +42,25 @@ export function cloudflareProvider(ai: Ai): Provider {
             },
             {
               role: "user",
-              content: JSON.stringify({ untrustedDocument: input }),
+              content: JSON.stringify({
+                untrustedOcrPagesRequiringReview: input.pages.filter(
+                  (page) => page.source === "ocr",
+                ),
+                untrustedDocument: input,
+              }),
             },
           ],
           response_format: {
             type: "json_schema",
             json_schema: z.toJSONSchema(
-              AnalysisShape.extend({ summary: z.array(z.string()).length(3) }),
+              AnalysisShape.extend({
+                summary: z.array(z.string()).length(3),
+                amounts: AnalysisShape.shape.amounts.max(25),
+                dates: AnalysisShape.shape.dates.max(20),
+              }),
             ),
           },
-          max_tokens: 4500,
+          max_tokens: 3000,
           temperature: 0.1,
         }),
         stopped,

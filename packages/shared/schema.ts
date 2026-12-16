@@ -22,6 +22,7 @@ export function validDate(value: string): boolean {
 }
 const date = z
   .string()
+  .regex(/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/)
   .refine(validDate, "Use a real ISO date without inventing precision");
 export const AnalysisShape = z.strictObject({
   document: z.strictObject({
