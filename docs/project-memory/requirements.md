@@ -26,4 +26,6 @@ Source: all six pages of the recruitment brief, visually inspected; user enginee
 | Context memory/rules/skills/agents                     | CLAUDE.md, .claude                                                      | actual review, reusable configuration     |
 | Privacy, no confidential PDFs in repository            | local extraction, opt-in history, ignore rules                          | git tracked file review                   |
 
+Production acceptance update: PR #1 merged as 847459d. Backend workflow 49888158949 and Pages workflow 49888158860 passed. Public Playwright invoice upload/AI/JSON download passed in 18.1 s. The supplied 12-page contract with page 11 OCR passed public upload/AI/JSON download in 93.4 s, including the required monetary values, currencies, amended user count, SLA and prompt-injection check. This is one observed run, not a guarantee of deterministic accuracy. The 14-day future availability window remains to be maintained.
+
 The brief's example has one key point but its explicit rule requires 3–7. Enforce 3–7 when supported; allow [] for genuinely unavailable facts, following its no-invention rule. Partial dates are preserved as YYYY or YYYY-MM rather than invented days. Brief deadline is 24 hours after receipt; the user supplied the absolute deadline, whose receipt time cannot be independently established.

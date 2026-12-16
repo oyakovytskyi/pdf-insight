@@ -1,6 +1,6 @@
 # PDF Insight
 
-Automatyczny deploy backendu z gałęzi main jest skonfigurowany i potwierdzony przebiegiem 49842771701. Wynik publicznego demo należy sprawdzić po każdym wdrożeniu; dostępność endpointu health nie dowodzi działania AI.
+Wersja produkcyjna: scalony PR #1 (commit 847459d). [Backend](https://github.com/oyakovytskyi/pdf-insight/actions/runs/49888158949) i [GitHub Pages](https://github.com/oyakovytskyi/pdf-insight/actions/runs/49888158860) wdrożono pomyślnie. W publicznej przeglądarce przetestowano fakturę (18,1 s) i 12-stronicową umowę ze skanowanym aneksem (93,4 s), w obu przypadkach z pobraniem JSON. Umowa przekroczyła cel 30 s; wynik AI należy zweryfikować z dokumentem przed decyzją prawną lub finansową.
 
 Narzędzie do odczytu PDF, podsumowania i eksportu danych JSON. React 19, TypeScript strict, Vite, PDF.js, selektywny Tesseract OCR, Zod, Cloudflare Workers AI i Durable Objects.
 
