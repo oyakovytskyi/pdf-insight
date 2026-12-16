@@ -118,7 +118,7 @@ export async function extractPdf(
       total += text.length;
       if (total > MAX_TEXT)
         throw new Error(
-          "Dokument przekracza limit 100 000 znaków. Podziel go na mniejsze pliki. Nic nie zostało wysłane.",
+          "Dokument przekracza limit 40 000 znaków. Podziel go na mniejsze pliki. Nic nie zostało wysłane.",
         );
       pages.push({ page, text, source: kind });
       source.cleanup();

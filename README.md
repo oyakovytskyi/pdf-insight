@@ -48,3 +48,7 @@ Odczyt PDF odbywa się w przeglądarce, co ogranicza transfer binarnych dokument
 Najważniejszy kompromis: limit tekstu i jawny błąd zamiast niezweryfikowanego map/reduce. Selektywny OCR jest kosztowny i niedoskonały. Wspólny schema i testy granic są ważniejsze od pozornej gwarancji AI. CORS ogranicza przeglądarki, ale trwały budżet ogranicza koszty również przy klientach spoza przeglądarki. Publiczny demo bez logowania zawsze ma ryzyko wyczerpania limitów.
 
 ![Rzeczywista aplikacja](docs/screenshots/desktop.png)
+
+## Język interfejsu
+
+Domyślnie polski. Przełącznik PL / EN w nagłówku zmienia interfejs i zapamiętuje świadomy wybór na urządzeniu. Treść analizy pozostaje w języku dokumentu, a klucze JSON po angielsku. Zmiana języka interfejsu nie zmienia eksportowanych danych.

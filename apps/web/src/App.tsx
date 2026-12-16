@@ -1,3 +1,4 @@
+import { useLanguage } from "./lib/language";
 import { useEffect, useRef, useState } from "react";
 import {
   type AnalysisRequest,
@@ -23,6 +24,7 @@ type Stage =
   | "success"
   | "error";
 export function App() {
+  const { language, setLanguage, t, locale } = useLanguage();
   const [file, setFile] = useState<File | null>(null);
   const [stage, setStage] = useState<Stage>("empty");
   const [status, setStatus] = useState("");
@@ -178,43 +180,69 @@ export function App() {
           <span className="brand-symbol">↗</span>PDF INSIGHT
           <span className="brand-caption">DOCUMENT INTELLIGENCE</span>
         </a>
-        <span className="top-label">PDF → WIEDZA</span>
+        <div
+          className="language-switch"
+          role="group"
+          aria-label={
+            language === "pl" ? "Język interfejsu" : "Interface language"
+          }
+        >
+          <button
+            aria-pressed={language === "pl"}
+            onClick={() => setLanguage("pl")}
+          >
+            PL
+          </button>
+          <button
+            aria-pressed={language === "en"}
+            onClick={() => setLanguage("en")}
+          >
+            EN
+          </button>
+        </div>
+        <span className="top-label">{t("PDF → WIEDZA")}</span>
       </header>
       <main id="main">
         <section className="hero">
-          <div className="section-label">MNIEJ CZYTANIA. WIĘCEJ KONKRETÓW.</div>
+          <div className="section-label">
+            {t("MNIEJ CZYTANIA. WIĘCEJ KONKRETÓW.")}
+          </div>
           <h1>
-            Twój dokument.
+            {t("Twój dokument.")}
             <br />
-            <span>Jasny obraz.</span>
+            <span>{t("Jasny obraz.")}</span>
           </h1>
           <p>
-            Wgraj PDF. Otrzymaj krótkie podsumowanie,
-            <br className="desktop" /> kluczowe informacje i uporządkowane dane.
+            {t("Wgraj PDF. Otrzymaj krótkie podsumowanie,")}
+            <br className="desktop" />
+            {t("kluczowe informacje i uporządkowane dane.")}
           </p>
           <span className="hero-number" aria-hidden="true">
             01
           </span>
         </section>
-        <ol className="workflow" aria-label="Etapy analizy">
-          {["Wgranie PDF", "Odczyt tekstu", "Analiza AI", "Wynik"].map(
-            (label, i) => (
-              <li
-                className={i === step ? "current" : i < step ? "done" : ""}
-                key={label}
-                aria-current={i === step ? "step" : undefined}
-              >
-                <span>0{i + 1}</span>
-                <strong>{label}</strong>
-                <span aria-hidden="true">{i < step ? "✓" : "↗"}</span>
-              </li>
-            ),
-          )}
+        <ol className="workflow" aria-label={t("Etapy analizy")}>
+          {[
+            t("Wgranie PDF"),
+            t("Odczyt tekstu"),
+            t("Analiza AI"),
+            t("Wynik"),
+          ].map((label, i) => (
+            <li
+              className={i === step ? "current" : i < step ? "done" : ""}
+              key={label}
+              aria-current={i === step ? "step" : undefined}
+            >
+              <span>0{i + 1}</span>
+              <strong>{label}</strong>
+              <span aria-hidden="true">{i < step ? "✓" : "↗"}</span>
+            </li>
+          ))}
         </ol>
         <section className="workspace" aria-labelledby="upload-title">
           <div className="upload-panel">
             <div className="panel-heading">
-              <h2 id="upload-title">Zacznij od dokumentu</h2>
+              <h2 id="upload-title">{t("Zacznij od dokumentu")}</h2>
               <span className="micro">01 / UPLOAD</span>
             </div>
             <div
@@ -239,17 +267,17 @@ export function App() {
               <div className="file-icon" aria-hidden="true">
                 PDF<span>↥</span>
               </div>
-              <h3>{file ? file.name : "Przeciągnij tutaj swój PDF"}</h3>
+              <h3>{file ? file.name : t("Przeciągnij tutaj swój PDF")}</h3>
               <p>
                 {file
-                  ? `${(file.size / 1024 / 1024).toFixed(2)} MB · gotowy do odczytu`
-                  : "lub wybierz dokument z urządzenia"}
+                  ? `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(file.size / 1024 / 1024)} MB · ${language === "pl" ? "gotowy do odczytu" : "ready to read"}`
+                  : t("lub wybierz dokument z urządzenia")}
               </p>
               <input
                 ref={picker}
                 type="file"
                 accept=".pdf,application/pdf"
-                aria-label="Wybierz plik PDF"
+                aria-label={t("Wybierz plik PDF")}
                 disabled={busy}
                 onChange={(e) => {
                   void choose(e.target.files?.[0]);
@@ -257,11 +285,11 @@ export function App() {
                 }}
               />
               <button disabled={busy} onClick={() => picker.current?.click()}>
-                {file ? "Zmień dokument" : "Wybierz plik"}{" "}
+                {file ? t("Zmień dokument") : t("Wybierz plik")}{" "}
                 <span aria-hidden="true">＋</span>
               </button>
               <span className="micro">
-                TYLKO PDF · MAKS. 10 MB · DO 100 STRON
+                {t("TYLKO PDF · MAKS. 10 MB · DO 100 STRON")}
               </span>
             </div>
             <div className="options">
@@ -272,7 +300,7 @@ export function App() {
                   disabled={busy}
                   onChange={(e) => setOcr(e.target.checked)}
                 />{" "}
-                Rozpoznawaj skany (OCR, polski i angielski)
+                {t("Rozpoznawaj skany (OCR, polski i angielski)")}
               </label>
               <label>
                 <input
@@ -281,7 +309,7 @@ export function App() {
                   disabled={busy}
                   onChange={(e) => setSave(e.target.checked)}
                 />{" "}
-                Zapisz wynik lokalnie w historii na tym urządzeniu
+                {t("Zapisz wynik lokalnie w historii na tym urządzeniu")}
               </label>
             </div>
             <div className="actions">
@@ -291,39 +319,41 @@ export function App() {
                 onClick={() => void run()}
               >
                 {stage === "error"
-                  ? "Spróbuj ponownie"
+                  ? t("Spróbuj ponownie")
                   : stage === "success"
-                    ? "Analizuj ponownie"
-                    : "Analizuj dokument"}{" "}
+                    ? t("Analizuj ponownie")
+                    : t("Analizuj dokument")}{" "}
                 <span aria-hidden="true">↗</span>
               </button>
-              {busy && <button onClick={cancel}>Anuluj</button>}
+              {busy && <button onClick={cancel}>{t("Anuluj")}</button>}
             </div>
             <p
               role="status"
               aria-live="polite"
               className={`status ${busy ? "loading" : ""}`}
             >
-              {status}
+              {t(status)}
               {stage === "success" && elapsed !== null
-                ? ` Czas: ${elapsed} s.`
+                ? ` ${language === "pl" ? "Czas" : "Time"}: ${new Intl.NumberFormat(locale).format(elapsed)} s.`
                 : ""}
             </p>
             {error && (
               <p role="alert" className="error">
-                {error}
+                {t(error)}
               </p>
             )}
             {stage === "review" && pending && (
               <div className="warning">
-                <strong>Analiza będzie niepełna.</strong>
+                <strong>{t("Analiza będzie niepełna.")}</strong>
                 <p>
-                  Nie odczytano stron:{" "}
+                  {t("Nie odczytano stron:")}{" "}
                   {pending.pages
                     .filter((p) => p.source === "unread")
                     .map((p) => p.page)
                     .join(", ")}
-                  . Mogą zawierać kwoty, aneksy lub inne ważne informacje.
+                  {t(
+                    ". Mogą zawierać kwoty, aneksy lub inne ważne informacje.",
+                  )}
                 </p>
                 <button
                   onClick={() => {
@@ -336,51 +366,52 @@ export function App() {
                     }
                   }}
                 >
-                  Analizuj tylko odczytane strony
+                  {t("Analizuj tylko odczytane strony")}
                 </button>
-                <button onClick={cancel}>Wróć</button>
+                <button onClick={cancel}>{t("Wróć")}</button>
               </div>
             )}
           </div>
           <aside className="context-panel">
-            <span className="section-label">OD TREŚCI DO DANYCH</span>
+            <span className="section-label">{t("OD TREŚCI DO DANYCH")}</span>
             <h2>
-              To, co ważne.
-              <br />W jednym miejscu.
+              {t("To, co ważne.")}
+              <br />
+              {t("W jednym miejscu.")}
             </h2>
             <div className="benefit">
               <span>01</span>
               <div>
-                <h3>Podsumowanie</h3>
-                <p>3–5 zdań w języku dokumentu.</p>
+                <h3>{t("Podsumowanie")}</h3>
+                <p>{t("3–5 zdań w języku dokumentu.")}</p>
               </div>
             </div>
             <div className="benefit">
               <span>02</span>
               <div>
-                <h3>Kluczowe informacje</h3>
-                <p>Organizacje, osoby, kwoty i daty.</p>
+                <h3>{t("Kluczowe informacje")}</h3>
+                <p>{t("Organizacje, osoby, kwoty i daty.")}</p>
               </div>
             </div>
             <div className="benefit">
               <span>03</span>
               <div>
-                <h3>Gotowy plik JSON</h3>
-                <p>Sprawdź strukturę. Pobierz i wykorzystaj.</p>
+                <h3>{t("Gotowy plik JSON")}</h3>
+                <p>{t("Sprawdź strukturę. Pobierz i wykorzystaj.")}</p>
               </div>
             </div>
             <div className="privacy">
               <span aria-hidden="true">↗</span>
-              <h3>Twoje dane, świadoma decyzja</h3>
+              <h3>{t("Twoje dane, świadoma decyzja")}</h3>
               <p>
-                PDF odczytujemy w przeglądarce. Wyodrębniony tekst wysyłamy do
-                naszego API i zewnętrznej usługi Cloudflare Workers AI. Nie
-                zapisujemy dokumentów na serwerze. Historia jest opcjonalna i
-                zawiera tylko wyniki.
+                {t(
+                  "PDF odczytujemy w przeglądarce. Wyodrębniony tekst wysyłamy do naszego API i zewnętrznej usługi Cloudflare Workers AI. Nie zapisujemy dokumentów na serwerze. Historia jest opcjonalna i zawiera tylko wyniki.",
+                )}
               </p>
               <p>
-                OCR rozpoznaje do 5 stron i może wydłużyć analizę. Dokumenty do
-                40 000 znaków.
+                {t(
+                  "OCR rozpoznaje do 5 stron i może wydłużyć analizę. Dokumenty do 40 000 znaków.",
+                )}
               </p>
             </div>
           </aside>
@@ -389,16 +420,20 @@ export function App() {
         <section className="history">
           <div className="panel-heading">
             <h2>
-              Historia analiz <span className="muted">/ {history.length}</span>
+              {t("Historia analiz")}
+              <span className="muted">/ {history.length}</span>
             </h2>
             {history.length > 0 && (
-              <button onClick={() => removeHistory()}>Wyczyść historię</button>
+              <button onClick={() => removeHistory()}>
+                {t("Wyczyść historię")}
+              </button>
             )}
           </div>
           {!history.length ? (
             <p className="muted">
-              Historia jest pusta. Zapisuj wyniki tylko wtedy, gdy chcesz
-              zachować je na tym urządzeniu.
+              {t(
+                "Historia jest pusta. Zapisuj wyniki tylko wtedy, gdy chcesz zachować je na tym urządzeniu.",
+              )}
             </p>
           ) : (
             history.map((h) => (
@@ -413,13 +448,13 @@ export function App() {
                   }}
                 >
                   {h.result.data.document.fileName}
-                  <span>{new Date(h.savedAt).toLocaleString("pl-PL")}</span>
+                  <span>{new Date(h.savedAt).toLocaleString(locale)}</span>
                 </button>
                 <button
-                  aria-label={`Usuń ${h.result.data.document.fileName}`}
+                  aria-label={`${t("Usuń")} ${h.result.data.document.fileName}`}
                   onClick={() => removeHistory(h.id)}
                 >
-                  Usuń
+                  {t("Usuń")}
                 </button>
               </div>
             ))
@@ -427,8 +462,8 @@ export function App() {
         </section>
       </main>
       <footer>
-        <span>PDF INSIGHT / DOKUMENTY POD KONTROLĄ</span>
-        <span>Tekst → analiza → dane</span>
+        <span>{t("PDF INSIGHT / DOKUMENTY POD KONTROLĄ")}</span>
+        <span>{t("Tekst → analiza → dane")}</span>
       </footer>
     </>
   );

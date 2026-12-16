@@ -1,7 +1,9 @@
+import { useLanguage } from "../lib/language";
 import { useState } from "react";
 import { type AnalysisResponse } from "../../../../packages/shared/schema";
 import { safeFilename } from "../lib/file";
 export function Results({ result }: { result: AnalysisResponse }) {
+  const { t, language, locale } = useLanguage();
   const { data, warnings } = result;
   const [message, setMessage] = useState("");
   const json = JSON.stringify(data, null, 2);
@@ -17,72 +19,88 @@ export function Results({ result }: { result: AnalysisResponse }) {
   }
   return (
     <section className="results" aria-labelledby="result-title">
-      <div className="section-label">04 / WYNIK ANALIZY</div>
+      <div className="section-label">{t("04 / WYNIK ANALIZY")}</div>
       <div className="result-heading">
-        <h2 id="result-title">{data.document.title ?? "Twój dokument"}</h2>
+        <h2 id="result-title">{data.document.title ?? t("Twój dokument")}</h2>
         <button className="primary" onClick={download}>
-          Pobierz JSON ↗
+          {t("Pobierz JSON ↗")}
         </button>
       </div>
       <p className="muted filename">{data.document.fileName}</p>
       <div className="metadata">
-        <span>{data.document.type}</span>
-        <span>{data.document.pages} stron</span>
-        <span>Język: {data.document.language ?? "nieustalony"}</span>
-        <span>Data: {data.document.date ?? "brak danych"}</span>
+        <span>
+          {language === "en"
+            ? {
+                faktura: "invoice",
+                umowa: "contract",
+                oferta: "offer",
+                raport: "report",
+                inne: "other",
+              }[data.document.type]
+            : data.document.type}
+        </span>
+        <span>
+          {data.document.pages} {language === "pl" ? "stron" : "pages"}
+        </span>
+        <span>
+          {t("Język:")} {data.document.language ?? t("nieustalony")}
+        </span>
+        <span>
+          {t("Data:")} {data.document.date ?? t("brak danych")}
+        </span>
       </div>
       {warnings.map((w, i) => (
         <p key={i} className="warning">
-          {w}
+          {t(w)}
         </p>
       ))}
       <div className="result-grid">
         <article className="panel summary">
-          <div className="section-label">PODSUMOWANIE</div>
+          <div className="section-label">{t("PODSUMOWANIE")}</div>
           <p>{data.summary}</p>
         </article>
         <article className="panel">
-          <h3>Kluczowe informacje</h3>
+          <h3>{t("Kluczowe informacje")}</h3>
           <ul>
             {data.keyPoints.map((p, i) => (
               <li key={i}>{p}</li>
             ))}
           </ul>
-          {!data.keyPoints.length && <p>Brak danych.</p>}
+          {!data.keyPoints.length && <p>{t("Brak danych.")}</p>}
         </article>
         <article className="panel">
-          <h3>Organizacje</h3>
+          <h3>{t("Organizacje")}</h3>
           <ul>
             {data.entities.organizations.map((p, i) => (
               <li key={i}>{p}</li>
             ))}
           </ul>
-          {!data.entities.organizations.length && <p>Brak danych.</p>}
-          <h3>Osoby</h3>
+          {!data.entities.organizations.length && <p>{t("Brak danych.")}</p>}
+          <h3>{t("Osoby")}</h3>
           <ul>
             {data.entities.people.map((p, i) => (
               <li key={i}>{p}</li>
             ))}
           </ul>
-          {!data.entities.people.length && <p>Brak danych.</p>}
+          {!data.entities.people.length && <p>{t("Brak danych.")}</p>}
         </article>
         <article className="panel">
-          <h3>Ważne daty</h3>
+          <h3>{t("Ważne daty")}</h3>
           {data.dates.map((p, i) => (
             <div className="fact" key={i}>
               <strong>{p.date}</strong>
               <p>{p.context}</p>
             </div>
           ))}
-          {!data.dates.length && <p>Brak danych.</p>}
+          {!data.dates.length && <p>{t("Brak danych.")}</p>}
         </article>
         <article className="panel full">
-          <h3>Kwoty</h3>
+          <h3>{t("Kwoty")}</h3>
           <div className="amounts">
             {data.amounts.map((p, i) => (
               <div className="fact" key={i}>
                 <strong>
-                  {new Intl.NumberFormat("pl-PL", {
+                  {new Intl.NumberFormat(locale, {
                     style: "currency",
                     currency: p.currency,
                   }).format(p.value)}
@@ -91,7 +109,7 @@ export function Results({ result }: { result: AnalysisResponse }) {
               </div>
             ))}
           </div>
-          {!data.amounts.length && <p>Brak danych.</p>}
+          {!data.amounts.length && <p>{t("Brak danych.")}</p>}
         </article>
       </div>
       <div className="keywords">
@@ -100,7 +118,7 @@ export function Results({ result }: { result: AnalysisResponse }) {
         ))}
       </div>
       <details className="panel">
-        <summary>Podgląd JSON</summary>
+        <summary>{t("Podgląd JSON")}</summary>
         <button
           onClick={() => {
             void navigator.clipboard.writeText(json).then(
@@ -109,13 +127,15 @@ export function Results({ result }: { result: AnalysisResponse }) {
             );
           }}
         >
-          Kopiuj JSON
+          {t("Kopiuj JSON")}
         </button>
-        <span role="status">{message}</span>
+        <span role="status">{t(message)}</span>
         <pre>{json}</pre>
       </details>
       <p className="muted">
-        Wynik AI może zawierać błędy. Zweryfikuj istotne informacje w oryginale.
+        {t(
+          "Wynik AI może zawierać błędy. Zweryfikuj istotne informacje w oryginale.",
+        )}
       </p>
     </section>
   );

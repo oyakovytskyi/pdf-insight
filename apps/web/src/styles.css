@@ -697,3 +697,24 @@ pre {
     transition: none !important;
   }
 }
+.language-switch {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+  margin-right: 20px;
+}
+.language-switch button {
+  padding: 7px 10px;
+  font: 12px monospace;
+}
+.language-switch button[aria-pressed="true"] {
+  background: var(--lime);
+  color: #101010;
+  border-color: var(--lime);
+}
+@media (max-width: 540px) {
+  .language-switch {
+    margin-right: 0;
+    margin-left: 10px;
+  }
+}
