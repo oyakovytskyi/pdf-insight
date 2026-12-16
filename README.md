@@ -27,7 +27,7 @@ PDF pozostaje w przeglądarce. Wyodrębniony tekst trafia do Cloudflare Workers 
 
 ## Decyzje i ograniczenia
 
-Osobny Worker jest konieczny, ponieważ GitHub Pages hostuje pliki statyczne. Wspólna Zod schema eliminuje rozbieżności kontraktu. Durable Object serializuje globalny budżet i limity klientów; CORS nie jest uwierzytelnianiem. Model Llama 3.3 70B udostępnia tryb JSON i jest dostępny przez binding Cloudflare bez osobnego klucza. Model ma ograniczone okno kontekstu: aplikacja odrzuca dokumenty ponad 40 000 znaków, zamiast cicho ucinać tekst. Pełne dzielenie/łączenie długich dokumentów jest odroczone.
+Osobny Worker jest konieczny, ponieważ GitHub Pages hostuje pliki statyczne. Wspólna Zod schema eliminuje rozbieżności kontraktu. Durable Object serializuje globalny budżet i limity klientów; CORS nie jest uwierzytelnianiem. Model GPT-OSS 120B udostępnia tryb JSON i jest dostępny przez binding Cloudflare bez osobnego klucza. Model ma ograniczone okno kontekstu: aplikacja odrzuca dokumenty ponad 40 000 znaków, zamiast cicho ucinać tekst. Pełne dzielenie/łączenie długich dokumentów jest odroczone.
 
 Maksymalnie 10 MB, 100 stron, OCR do 5 stron (polski/angielski), 90 s limit odczytu i 65 s limit oczekiwania AI. OCR i skomplikowane dokumenty mogą przekroczyć cel 30 s. Nieodczytane strony wymagają świadomej decyzji o niepełnej analizie. Odczyt tabel i kolumn jest heurystyczny; tekst z fragmentów PDF może wymagać weryfikacji. Rozpoznawanie skanów może mylić kwoty i daty. Strony mieszane z wystarczającą warstwą tekstową nie otrzymują dodatkowego OCR.
 

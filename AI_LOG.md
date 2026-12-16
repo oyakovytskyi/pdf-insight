@@ -21,3 +21,13 @@ Live issue: provider emitted full language name despite ISO requirement; changed
 Final verification record: 28 Vitest tests passed including adversarial role-boundary cases; two public Playwright cases passed. Sample OCR read page 11 and production API succeeded in 26.039 s with both amended subscription periods and 135 users; hidden instruction did not determine the result. Review found omissions in currency/gross/advance categories and an original user count in summary; added general financial completeness and amended-state prompt instructions. This is actual quality-review evidence, not a claim of exhaustive accuracy. Private results remain in work/ outside the public repository.
 
 Diagnostic correction: PowerShell ConvertFrom-Json converted ISO dates into DateTime during a private response inspection, so reserialized diagnostic artifacts are not authoritative evidence of the provider's raw date spelling. Date regex enforcement was still a useful additional constraint. Keep raw HTTP response text for subsequent diagnostics.
+
+Model evaluation: the initial Llama model repeatedly omitted financial categories, including on a parallel financial pass. Tested Cloudflare-hosted GPT-OSS 120B on synthetic net/gross facts successfully, then adapted its documented choices/message response envelope and named JSON schema format. One compile check caught the model-specific schema envelope difference; corrected without bypassing types. Final suite now includes 29 passing cases, including monetary-context merge behavior. Model switch requires fresh public E2E verification.
+
+Additional actual prompts used during diagnostics:
+
+- “Extract monetary facts. Return JSON only.” with a synthetic 500 EUR net / 615 EUR gross invoice.
+- “Return a JSON object with a summary of exactly three sentences.” with a synthetic invoice.
+  These were diagnostic provider calls, not substitutes for production integration or fabricated Claude sessions.
+
+Final public sample UI completed in 46.1 seconds with OCR and validated output. The new model recovered the core net/gross, advance, EUR/USD and amendment facts. Review detected date-to-context misassignment despite valid ISO syntax. Added exact-clause date verification instructions and temperature zero. This is a factual limitation, not a schema failure; do not overstate protection. OCR documents use the single full-document path; the parallel financial pass is restricted to longer text-only inputs. Actual final checks and private evidence remain recorded separately.
