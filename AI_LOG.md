@@ -31,3 +31,5 @@ Additional actual prompts used during diagnostics:
   These were diagnostic provider calls, not substitutes for production integration or fabricated Claude sessions.
 
 Final public sample UI completed in 46.1 seconds with OCR and validated output. The new model recovered the core net/gross, advance, EUR/USD and amendment facts. Review detected date-to-context misassignment despite valid ISO syntax. Added exact-clause date verification instructions and temperature zero. This is a factual limitation, not a schema failure; do not overstate protection. OCR documents use the single full-document path; the parallel financial pass is restricted to longer text-only inputs. Actual final checks and private evidence remain recorded separately.
+
+Last repeat after the date-context prompt correction timed out at 65.366 seconds. Retained the bounded error rather than displaying incomplete or unvalidated content. This remains a known complex-document reliability limitation. The successful 46.1-second public sample run and 11.8-second ordinary browser run are measurements, not guarantees.
