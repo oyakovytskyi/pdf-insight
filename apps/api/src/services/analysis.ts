@@ -1,9 +1,10 @@
-import { dateInQuote } from "./grounding";
+import { amountInQuote, dateInQuote } from "./grounding";
 import {
   InternalShape,
   ConsolidationShape,
   groundedResult,
   evidenceIssues,
+  repairEvidence,
 } from "./evidence";
 import { chunkDocument, boundedMap, mergeFacts } from "./documents";
 import { z } from "zod";
@@ -47,7 +48,7 @@ function unwrap(value: unknown): unknown {
       envelope.data.response ?? envelope.data.choices?.[0]?.message.content,
   };
 }
-export function cloudflareProvider(ai: Ai): Provider {
+export function cloudflareProvider(ai: Ai, warnings: string[] = []): Provider {
   return async (input, feedback, signal) => {
     signal.throwIfAborted();
     let abort: () => void = () => {};
@@ -110,13 +111,54 @@ export function cloudflareProvider(ai: Ai): Provider {
         }
       }
       if (!feedback.startsWith("Consolidate validated")) {
+        value = repairEvidence(value, input);
         const issues = evidenceIssues(value, input);
-        if (issues.length)
+        if (issues.length && !feedback)
           throw new ValidationFeedback(
             "Regenerate the complete result from the source. For each failed fact below, copy a shorter exact contiguous passage from its actual page containing the same value and context. If you cannot verify it, omit that amount/date entry or set the document date and its evidence to null. Never repair evidence by inventing or calculating text. Keep all other verified material facts, especially amendments. Failures: " +
               issues.join("; ").slice(0, 1600),
           );
-        value = groundedResult(value, input);
+        if (issues.length) {
+          if (!InternalShape.safeParse(value).success)
+            throw new ValidationFeedback(issues.join("; ").slice(0, 1000));
+          const invalid = InternalShape.parse(value);
+          const removed = invalid.amounts.filter((_, i) =>
+            issues.some((issue) => issue.startsWith(`amounts.${i}:`)),
+          );
+          const summary = invalid.summary.join(" ");
+          if (
+            removed.some(
+              (fact) =>
+                summary.includes(String(fact.value)) ||
+                amountInQuote(fact.value, summary, fact.currency),
+            )
+          )
+            throw new ValidationFeedback(
+              "summary: unsupported monetary claim remains",
+            );
+          if (
+            invalid.dates.some(
+              (fact, i) =>
+                issues.some((issue) => issue.startsWith(`dates.${i}:`)) &&
+                dateInQuote(fact.date, summary, invalid.document.language),
+            )
+          )
+            throw new ValidationFeedback(
+              "summary: unsupported date claim remains",
+            );
+          if (
+            removed.length ||
+            issues.some((issue) => issue.startsWith("dates."))
+          )
+            warnings.push(
+              "Niektóre niezweryfikowane kwoty lub daty pominięto po ponownej próbie. Sprawdź oryginał.",
+            );
+          if (issues.some((issue) => issue.startsWith("documentDateEvidence:")))
+            warnings.push(
+              "Daty dokumentu nie udało się potwierdzić i została pominięta.",
+            );
+        }
+        value = groundedResult(value, input, issues.length > 0);
       }
       const summaryValue = z
         .object({
@@ -162,9 +204,35 @@ export function cloudflareProvider(ai: Ai): Provider {
       }
     } catch (e) {
       if (e instanceof AppError || e instanceof ValidationFeedback) throw e;
+      const code =
+        e instanceof Error
+          ? e.message.match(/\b(?:3036|3040|5035)\b/)?.[0]
+          : undefined;
+      if (code === "3036")
+        throw new AppError(
+          "AI_QUOTA",
+          "Wyczerpano dzienny limit AI. Spróbuj po odnowieniu limitu.",
+          503,
+          true,
+        );
+      if (code === "3040")
+        throw new AppError(
+          "AI_CAPACITY",
+          "Model AI jest chwilowo przeciążony. Spróbuj później.",
+          503,
+          true,
+        );
+      if (code === "5035")
+        throw new AppError(
+          "AI_BILLING",
+          "Ten model wymaga aktywnej płatnej usługi AI.",
+          503,
+          false,
+        );
       throw new AppError(
         "PROVIDER_ERROR",
         "Usługa AI jest niedostępna lub osiągnęła limit dzienny. Spróbuj później.",
+        502,
       );
     } finally {
       signal.removeEventListener("abort", abort);

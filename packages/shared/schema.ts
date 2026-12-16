@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
-export const MAX_TEXT = 120_000;
+export const MAX_TEXT = 28_000;
 export const MAX_PAGES = 100;
 export const MAX_BODY = 900_000;
 const text = z.string().min(1).max(4000);

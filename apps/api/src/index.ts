@@ -192,17 +192,17 @@ export async function handle(
           : 65_000,
       ),
     ]);
-    const data = await analyze(
-      parsed.data,
-      dependencies?.provider ?? cloudflareProvider(env.AI),
-      signal,
-    );
     const warnings = parsed.data.pages
       .filter((p) => p.source === "unread")
       .map(
         (p) =>
           `Strona ${p.page}: brak odczytanej treści. Wynik może nie uwzględniać istotnych informacji.`,
       );
+    const data = await analyze(
+      parsed.data,
+      dependencies?.provider ?? cloudflareProvider(env.AI, warnings),
+      signal,
+    );
     if (parsed.data.pages.some((p) => p.source === "ocr"))
       warnings.push(
         "Część tekstu pochodzi z OCR. Sprawdź liczby, daty i nazwy w oryginale.",

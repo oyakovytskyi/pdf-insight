@@ -1,6 +1,6 @@
 # PDF Insight
 
-Stan gałęzi: zmiany dzielenia dokumentów i weryfikacji cytatów są w przeglądzie, na osobnym backendzie. Publiczne demo nadal używa poprzedniej wersji analizy. Automatyczny deploy backendu z gałęzi main jest skonfigurowany i potwierdzony udanym przebiegiem 49842771701.
+Automatyczny deploy backendu z gałęzi main jest skonfigurowany i potwierdzony przebiegiem 49842771701. Wynik publicznego demo należy sprawdzić po każdym wdrożeniu; dostępność endpointu health nie dowodzi działania AI.
 
 Narzędzie do odczytu PDF, podsumowania i eksportu danych JSON. React 19, TypeScript strict, Vite, PDF.js, selektywny Tesseract OCR, Zod, Cloudflare Workers AI i Durable Objects.
 
@@ -29,9 +29,9 @@ PDF pozostaje w przeglądarce. Wyodrębniony tekst trafia do Cloudflare Workers 
 
 ## Decyzje i ograniczenia
 
-Osobny Worker jest konieczny, ponieważ GitHub Pages hostuje pliki statyczne. Wspólna Zod schema eliminuje rozbieżności kontraktu. Durable Object serializuje globalny budżet i limity klientów; CORS nie jest uwierzytelnianiem. Model GPT-OSS 120B udostępnia tryb JSON i jest dostępny przez binding Cloudflare bez osobnego klucza. Model ma ograniczone okno kontekstu: aplikacja odrzuca dokumenty ponad 40 000 znaków, zamiast cicho ucinać tekst. Pełne dzielenie/łączenie długich dokumentów jest odroczone.
+Osobny Worker jest konieczny, ponieważ GitHub Pages hostuje pliki statyczne. Wspólna Zod schema eliminuje rozbieżności kontraktu. Durable Object serializuje globalny budżet i limity klientów; CORS nie jest uwierzytelnianiem. Model GPT-OSS 120B udostępnia tryb JSON i jest dostępny przez binding Cloudflare bez osobnego klucza. Wersja publikowana ogranicza tekst do 28 000 znaków, aby używać jednego przebiegu AI; podział i scalanie dłuższych dokumentów pozostają odroczone.
 
-Maksymalnie 10 MB, 100 stron, OCR do 5 stron (polski/angielski), 90 s limit odczytu i 65 s limit oczekiwania AI. OCR i skomplikowane dokumenty mogą przekroczyć cel 30 s. Nieodczytane strony wymagają świadomej decyzji o niepełnej analizie. Odczyt tabel i kolumn jest heurystyczny; tekst z fragmentów PDF może wymagać weryfikacji. Rozpoznawanie skanów może mylić kwoty i daty. Strony mieszane z wystarczającą warstwą tekstową nie otrzymują dodatkowego OCR.
+Maksymalnie 10 MB, 100 stron, OCR do 5 stron (polski/angielski), 90 s limit odczytu oraz limit analizy 65 s, lub 180 s dla dokumentu z OCR. OCR i skomplikowane dokumenty mogą przekroczyć cel 30 s. Nieodczytane strony wymagają świadomej decyzji o niepełnej analizie. Odczyt tabel i kolumn jest heurystyczny; tekst z fragmentów PDF może wymagać weryfikacji. Rozpoznawanie skanów może mylić kwoty i daty. Strony mieszane z wystarczającą warstwą tekstową nie otrzymują dodatkowego OCR.
 
 Darmowa pula Cloudflare AI ma limit dzienny; wyczerpanie powoduje błąd usługi. Limit aplikacji wynosi 30 analiz dziennie i 3 na minutę na skrót adresu klienta. Anulowanie zatrzymuje oczekiwanie aplikacji; uruchomiona inferencja platformy może nadal się zakończyć. 14-dniowej dostępności nie można udowodnić w dniu publikacji.
 
