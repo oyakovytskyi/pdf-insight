@@ -110,5 +110,6 @@
   "Dokument przekracza limit przetwarzania.": "The document exceeds the processing limit.",
   "Nie znaleziono zasobu.": "The requested resource was not found.",
   "Niedozwolona metoda.": "This method is not allowed.",
-  "Wymagany format JSON.": "JSON format is required."
+  "Wymagany format JSON.": "JSON format is required.",
+  "Dokument zawiera zbyt wiele faktów. Podziel go na mniejsze pliki.": "The document contains too many facts. Split it into smaller files."
 }

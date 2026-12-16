@@ -1,5 +1,7 @@
 # PDF Insight
 
+Stan gałęzi: zmiany dzielenia dokumentów i weryfikacji cytatów są w przeglądzie, na osobnym backendzie. Publiczne demo nadal używa poprzedniej wersji analizy. Automatyczny deploy backendu z gałęzi main jest skonfigurowany i potwierdzony udanym przebiegiem 49842771701.
+
 Narzędzie do odczytu PDF, podsumowania i eksportu danych JSON. React 19, TypeScript strict, Vite, PDF.js, selektywny Tesseract OCR, Zod, Cloudflare Workers AI i Durable Objects.
 
 Demo: https://oyakovytskyi.github.io/pdf-insight/ (status wdrożenia w docs/project-memory/progress.md).
@@ -35,7 +37,7 @@ Darmowa pula Cloudflare AI ma limit dzienny; wyczerpanie powoduje błąd usługi
 
 ## CI/CD
 
-GitHub Actions wykonuje komplet kontroli i publikuje Pages dopiero po ich sukcesie. Backend wdraża administrator przez zalogowany Wrangler; automatyczny deploy backendu wymaga osobnego, ograniczonego tokenu w sekretach GitHub. Nie jest obecnie skonfigurowany. Vite base `/pdf-insight/`, PDF worker jest zasobem bundlera. Brak routera, brak problemu z bezpośrednimi ścieżkami.
+GitHub Actions wykonuje komplet kontroli i publikuje Pages dopiero po ich sukcesie. Backend wdraża osobny workflow z ograniczonym tokenem w sekretach GitHub i włączoną zmienną BACKEND_AUTODEPLOY. Wdrożenie i kontrola publicznego endpointu zostały potwierdzone. Osobny workflow sprawdza dostępność co sześć godzin; 14 dni obserwacji nadal wymaga upływu czasu. Vite base `/pdf-insight/`, PDF worker jest zasobem bundlera. Brak routera, brak problemu z bezpośrednimi ścieżkami.
 
 Inspiracja wizualna: ciemny redakcyjny układ briefu, limonkowy akcent, techniczne etykiety, cztery etapy. Dokumenty rekrutacyjne nie są publikowane.
 

@@ -112,7 +112,10 @@ export function cloudflareProvider(ai: Ai): Provider {
       if (!feedback.startsWith("Consolidate validated")) {
         const issues = evidenceIssues(value, input);
         if (issues.length)
-          throw new ValidationFeedback(issues.join("; ").slice(0, 2000));
+          throw new ValidationFeedback(
+            "Regenerate the complete result from the source. For each failed fact below, copy a shorter exact contiguous passage from its actual page containing the same value and context. If you cannot verify it, omit that amount/date entry or set the document date and its evidence to null. Never repair evidence by inventing or calculating text. Keep all other verified material facts, especially amendments. Failures: " +
+              issues.join("; ").slice(0, 1600),
+          );
         value = groundedResult(value, input);
       }
       const summaryValue = z
