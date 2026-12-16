@@ -17,7 +17,15 @@ export async function requestAnalysis(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
-    signal: AbortSignal.any([signal, AbortSignal.timeout(70_000)]),
+    signal: AbortSignal.any([
+      signal,
+      AbortSignal.timeout(
+        input.pages.reduce((sum, page) => sum + page.text.length, 0) > 28_000 ||
+          input.pages.some((page) => page.source === "ocr")
+          ? 190_000
+          : 70_000,
+      ),
+    ]),
   });
   const raw: unknown = await response.json();
   if (!response.ok) {

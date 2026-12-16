@@ -13,6 +13,7 @@ import {
 
 export interface Env {
   AI: Ai;
+  REVIEW?: string;
   ALLOWED_ORIGIN: string;
   DAILY_LIMIT: string;
   BUDGET: DurableObjectNamespace<Budget>;
@@ -184,7 +185,12 @@ export async function handle(
     const start = Date.now();
     const signal = AbortSignal.any([
       request.signal,
-      AbortSignal.timeout(65_000),
+      AbortSignal.timeout(
+        parsed.data.pages.reduce((sum, page) => sum + page.text.length, 0) >
+          28_000 || parsed.data.pages.some((page) => page.source === "ocr")
+          ? 180_000
+          : 65_000,
+      ),
     ]);
     const data = await analyze(
       parsed.data,
@@ -225,6 +231,7 @@ export async function handle(
           code: known.code,
           message: known.message,
           retryable: known.retryable,
+          ...(env.REVIEW === "true" ? { diagnostics: known.diagnostics } : {}),
         },
       },
       known.status,

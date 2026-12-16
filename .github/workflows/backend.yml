@@ -1,0 +1,44 @@
+name: Deploy backend
+on:
+  push:
+    branches: [main]
+    paths:
+      [
+        "apps/api/**",
+        "packages/shared/**",
+        "wrangler.jsonc",
+        "package-lock.json",
+        ".github/workflows/backend.yml",
+      ]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: backend-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: vars.BACKEND_AUTODEPLOY == 'true'
+    runs-on: ubuntu-latest
+    environment: backend-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+        env:
+          VITE_API_URL: https://pdf-insight-api.oyakovytskyi-pdf-insight.workers.dev
+      - name: Validate deployment configuration
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: test -n "$CLOUDFLARE_API_TOKEN"
+      - name: Deploy Worker
+        run: npx wrangler deploy --env ""
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 32e7ac7bbd6dc77dae1fde3007e1a4be
+      - name: Verify public health
+        run: curl --fail --retry 3 https://pdf-insight-api.oyakovytskyi-pdf-insight.workers.dev/health

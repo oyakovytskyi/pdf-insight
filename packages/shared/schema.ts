@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
-export const MAX_TEXT = 40_000;
+export const MAX_TEXT = 120_000;
 export const MAX_PAGES = 100;
-export const MAX_BODY = 650_000;
+export const MAX_BODY = 900_000;
 const text = z.string().min(1).max(4000);
 const languages = new Set(
   "aa ab ae af ak am an ar as av ay az ba be bg bh bi bm bn bo br bs ca ce ch co cr cs cu cv cy da de dv dz ee el en eo es et eu fa ff fi fj fo fr fy ga gd gl gn gu gv ha he hi ho hr ht hu hy hz ia id ie ig ii ik io is it iu ja jv ka kg ki kj kk kl km kn ko kr ks ku kv kw ky la lb lg li ln lo lt lu lv mg mh mi mk ml mn mr ms mt my na nb nd ne ng nl nn no nr nv ny oc oj om or os pa pi pl ps pt qu rm rn ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn to tr ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo za zh zu".split(
@@ -62,7 +62,7 @@ export function sentenceCount(value: string, language: string | null): number {
     ...new Intl.Segmenter(language ?? "en", {
       granularity: "sentence",
     }).segment(value),
-  ].filter((s) => s.segment.trim()).length;
+  ].filter((s) => /[\p{L}\p{N}]/u.test(s.segment)).length;
 }
 export const AnalysisSchema = AnalysisShape.superRefine((value, ctx) => {
   const count = sentenceCount(value.summary, value.document.language);

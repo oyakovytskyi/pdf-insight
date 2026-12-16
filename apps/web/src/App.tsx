@@ -410,7 +410,7 @@ export function App() {
               </p>
               <p>
                 {t(
-                  "OCR rozpoznaje do 5 stron i może wydłużyć analizę. Dokumenty do 40 000 znaków.",
+                  "OCR rozpoznaje do 5 stron i może wydłużyć analizę. Dokumenty do 120 000 znaków.",
                 )}
               </p>
             </div>
