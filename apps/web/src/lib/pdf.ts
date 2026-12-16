@@ -1,3 +1,4 @@
+import { cancellable } from "./cancellation";
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
 import type { TextItem } from "pdfjs-dist/types/src/display/api";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
@@ -46,25 +47,26 @@ export async function extractPdf(
   const stop = () => {
     void task.destroy();
   };
-  signal.addEventListener("abort", stop, { once: true });
+
   const deadline = AbortSignal.timeout(90_000);
   const combined = AbortSignal.any([signal, deadline]);
-  const timeout = setTimeout(() => {
-    stop();
-    void ocrWorker?.terminate();
-  }, 90_000);
   let ocrWorker:
     | Awaited<ReturnType<(typeof import("tesseract.js"))["createWorker"]>>
     | undefined;
+  const abortAll = () => {
+    stop();
+    void ocrWorker?.terminate();
+  };
+  combined.addEventListener("abort", abortAll, { once: true });
   try {
-    const pdf = await task.promise;
+    const pdf = await cancellable(task.promise, combined);
     if (pdf.numPages > MAX_PAGES)
       throw new Error(`Dokument ma zbyt wiele stron. Limit: ${MAX_PAGES}.`);
     const pages: AnalysisRequest["pages"] = [];
     let total = 0;
     let ocrPages = 0;
     for (let page = 1; page <= pdf.numPages; page++) {
-      signal.throwIfAborted();
+      combined.throwIfAborted();
       progress(`Odczyt tekstu · strona ${page} z ${pdf.numPages}`);
       const source = await pdf.getPage(page);
       const content = await source.getTextContent();
@@ -82,7 +84,13 @@ export async function extractPdf(
         progress(`Rozpoznawanie skanu · strona ${page} (może potrwać dłużej)`);
         if (!ocrWorker) {
           const { createWorker } = await import("tesseract.js");
-          ocrWorker = await createWorker("pol+eng");
+          ocrWorker = await cancellable(
+            createWorker("pol+eng"),
+            combined,
+            (worker) => {
+              void worker.terminate();
+            },
+          );
         }
         combined.throwIfAborted();
         const viewport = source.getViewport({ scale: 1.6 });
@@ -101,7 +109,7 @@ export async function extractPdf(
         };
         signal.addEventListener("abort", abortOCR, { once: true });
         try {
-          const result = await worker.recognize(canvas);
+          const result = await cancellable(worker.recognize(canvas), combined);
           text = result.data.text;
           kind =
             result.data.confidence >= 45 && text.trim().length >= 40
@@ -118,7 +126,7 @@ export async function extractPdf(
       total += text.length;
       if (total > MAX_TEXT)
         throw new Error(
-          "Dokument przekracza limit 40 000 znaków. Podziel go na mniejsze pliki. Nic nie zostało wysłane.",
+          "Dokument przekracza limit 28 000 znaków. Podziel go na mniejsze pliki. Nic nie zostało wysłane.",
         );
       pages.push({ page, text, source: kind });
       source.cleanup();
@@ -138,8 +146,7 @@ export async function extractPdf(
       throw new Error("Plik PDF jest uszkodzony lub nie można go odczytać.");
     throw error;
   } finally {
-    clearTimeout(timeout);
-    signal.removeEventListener("abort", stop);
+    combined.removeEventListener("abort", abortAll);
     await ocrWorker?.terminate();
     await task.destroy();
   }

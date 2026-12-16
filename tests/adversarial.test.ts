@@ -13,11 +13,13 @@ it.each([
     },
   });
   const provider = cloudflareProvider({ run } as unknown as Ai);
-  await provider(
-    { fileName: "x.pdf", pages: [{ page: 1, text: attack, source: "ocr" }] },
-    "",
-    new AbortController().signal,
-  );
+  await expect(
+    provider(
+      { fileName: "x.pdf", pages: [{ page: 1, text: attack, source: "ocr" }] },
+      "",
+      new AbortController().signal,
+    ),
+  ).rejects.toThrow();
   const request = run.mock.calls[0]?.[1];
   expect(request.messages[0].role).toBe("system");
   expect(request.messages[0].content).not.toContain(attack);
