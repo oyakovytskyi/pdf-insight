@@ -34,7 +34,13 @@ jobs:
       - name: Validate deployment configuration
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: test -n "$CLOUDFLARE_API_TOKEN"
+        run: |
+          node --input-type=module -e '
+            const token = process.env.CLOUDFLARE_API_TOKEN ?? "";
+            if (!token || token !== token.trim() || !/^[A-Za-z0-9_-]+$/.test(token)) {
+              throw new Error("CLOUDFLARE_API_TOKEN must contain only the raw API token, without a Bearer prefix, command, quotes or whitespace. The value is not displayed.");
+            }
+          '
       - name: Deploy Worker
         run: npx wrangler deploy --env ""
         env:
