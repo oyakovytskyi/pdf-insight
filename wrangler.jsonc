@@ -1,0 +1,11 @@
+{
+  "name": "pdf-insight-api",
+  "main": "apps/api/src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {"ALLOWED_ORIGIN":"https://oyakovytskyi.github.io","AI_MODEL":"gpt-6.1-terra","DAILY_LIMIT":"100"},
+  "durable_objects":{"bindings":[{"name":"BUDGET","class_name":"Budget"}]},
+  "migrations":[{"tag":"v1","new_sqlite_classes":["Budget"]}],
+  "observability":{"enabled":false},
+  "env":{"local":{"vars":{"ALLOWED_ORIGIN":"http://localhost:5173","AI_MODEL":"gpt-6.1-terra","DAILY_LIMIT":"20"},"durable_objects":{"bindings":[{"name":"BUDGET","class_name":"Budget"}]}}}
+}
