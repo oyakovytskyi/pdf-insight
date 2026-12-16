@@ -51,7 +51,7 @@ export function cloudflareProvider(ai: Ai): Provider {
               AnalysisShape.extend({ summary: z.array(z.string()).length(3) }),
             ),
           },
-          max_tokens: 2500,
+          max_tokens: 4500,
           temperature: 0.1,
         }),
         stopped,

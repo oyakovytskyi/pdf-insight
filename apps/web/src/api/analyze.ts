@@ -17,7 +17,7 @@ export async function requestAnalysis(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
-    signal: AbortSignal.any([signal, AbortSignal.timeout(32_000)]),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(70_000)]),
   });
   const raw: unknown = await response.json();
   if (!response.ok) {

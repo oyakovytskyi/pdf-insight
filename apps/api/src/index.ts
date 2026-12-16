@@ -184,7 +184,7 @@ export async function handle(
     const start = Date.now();
     const signal = AbortSignal.any([
       request.signal,
-      AbortSignal.timeout(27_000),
+      AbortSignal.timeout(65_000),
     ]);
     const data = await analyze(
       parsed.data,

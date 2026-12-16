@@ -29,7 +29,7 @@ PDF pozostaje w przeglądarce. Wyodrębniony tekst trafia do Cloudflare Workers 
 
 Osobny Worker jest konieczny, ponieważ GitHub Pages hostuje pliki statyczne. Wspólna Zod schema eliminuje rozbieżności kontraktu. Durable Object serializuje globalny budżet i limity klientów; CORS nie jest uwierzytelnianiem. Model Llama 3.3 70B udostępnia tryb JSON i jest dostępny przez binding Cloudflare bez osobnego klucza. Model ma ograniczone okno kontekstu: aplikacja odrzuca dokumenty ponad 40 000 znaków, zamiast cicho ucinać tekst. Pełne dzielenie/łączenie długich dokumentów jest odroczone.
 
-Maksymalnie 10 MB, 100 stron, OCR do 5 stron (polski/angielski), 90 s limit odczytu i 27 s limit oczekiwania AI. OCR i skomplikowane dokumenty mogą przekroczyć cel 30 s. Nieodczytane strony wymagają świadomej decyzji o niepełnej analizie. Odczyt tabel i kolumn jest heurystyczny; tekst z fragmentów PDF może wymagać weryfikacji. Rozpoznawanie skanów może mylić kwoty i daty. Strony mieszane z wystarczającą warstwą tekstową nie otrzymują dodatkowego OCR.
+Maksymalnie 10 MB, 100 stron, OCR do 5 stron (polski/angielski), 90 s limit odczytu i 65 s limit oczekiwania AI. OCR i skomplikowane dokumenty mogą przekroczyć cel 30 s. Nieodczytane strony wymagają świadomej decyzji o niepełnej analizie. Odczyt tabel i kolumn jest heurystyczny; tekst z fragmentów PDF może wymagać weryfikacji. Rozpoznawanie skanów może mylić kwoty i daty. Strony mieszane z wystarczającą warstwą tekstową nie otrzymują dodatkowego OCR.
 
 Darmowa pula Cloudflare AI ma limit dzienny; wyczerpanie powoduje błąd usługi. Limit aplikacji wynosi 30 analiz dziennie i 3 na minutę na skrót adresu klienta. Anulowanie zatrzymuje oczekiwanie aplikacji; uruchomiona inferencja platformy może nadal się zakończyć. 14-dniowej dostępności nie można udowodnić w dniu publikacji.
 
@@ -46,3 +46,5 @@ Szczegóły wymagań: docs/project-memory/requirements.md. Wyniki weryfikacji: d
 Odczyt PDF odbywa się w przeglądarce, co ogranicza transfer binarnych dokumentów. PDF.js korzysta z osobnego workera. Numer strony i źródło (tekst/OCR/brak odczytu) pozostają przy tekście. Worker API waliduje żądanie, rezerwuje trwały budżet i wysyła dane do modelu w roli user. System prompt opisuje wyłącznie zadanie ekstrakcji. Model nie ma narzędzi. Odpowiedź jest sprawdzana, a błędny format otrzymuje jedną ponowną próbę. Metadane pliku nadpisuje aplikacja. React bezpiecznie wyświetla tekst. Eksport zawiera pełny kontrakt briefu.
 
 Najważniejszy kompromis: limit tekstu i jawny błąd zamiast niezweryfikowanego map/reduce. Selektywny OCR jest kosztowny i niedoskonały. Wspólny schema i testy granic są ważniejsze od pozornej gwarancji AI. CORS ogranicza przeglądarki, ale trwały budżet ogranicza koszty również przy klientach spoza przeglądarki. Publiczny demo bez logowania zawsze ma ryzyko wyczerpania limitów.
+
+![Rzeczywista aplikacja](docs/screenshots/desktop.png)
