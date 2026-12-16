@@ -40,3 +40,9 @@ GitHub Actions wykonuje komplet kontroli i publikuje Pages dopiero po ich sukces
 Inspiracja wizualna: ciemny redakcyjny układ briefu, limonkowy akcent, techniczne etykiety, cztery etapy. Dokumenty rekrutacyjne nie są publikowane.
 
 Szczegóły wymagań: docs/project-memory/requirements.md. Wyniki weryfikacji: docs/project-memory/progress.md. Zasady pracy: CLAUDE.md (AGENTS.md odsyła do tego samego źródła). AI_LOG.md zawiera rzeczywiste działania i błędy. Konfiguracje Claude są materiałem do przyszłej pracy; nie oznaczają wykonania sesji Claude Code.
+
+## Rozmowa techniczna
+
+Odczyt PDF odbywa się w przeglądarce, co ogranicza transfer binarnych dokumentów. PDF.js korzysta z osobnego workera. Numer strony i źródło (tekst/OCR/brak odczytu) pozostają przy tekście. Worker API waliduje żądanie, rezerwuje trwały budżet i wysyła dane do modelu w roli user. System prompt opisuje wyłącznie zadanie ekstrakcji. Model nie ma narzędzi. Odpowiedź jest sprawdzana, a błędny format otrzymuje jedną ponowną próbę. Metadane pliku nadpisuje aplikacja. React bezpiecznie wyświetla tekst. Eksport zawiera pełny kontrakt briefu.
+
+Najważniejszy kompromis: limit tekstu i jawny błąd zamiast niezweryfikowanego map/reduce. Selektywny OCR jest kosztowny i niedoskonały. Wspólny schema i testy granic są ważniejsze od pozornej gwarancji AI. CORS ogranicza przeglądarki, ale trwały budżet ogranicza koszty również przy klientach spoza przeglądarki. Publiczny demo bez logowania zawsze ma ryzyko wyczerpania limitów.

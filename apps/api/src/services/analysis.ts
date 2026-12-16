@@ -47,16 +47,35 @@ export function cloudflareProvider(ai: Ai): Provider {
           ],
           response_format: {
             type: "json_schema",
-            json_schema: z.toJSONSchema(AnalysisShape),
+            json_schema: z.toJSONSchema(
+              AnalysisShape.extend({ summary: z.array(z.string()).length(3) }),
+            ),
           },
-          max_tokens: 6000,
+          max_tokens: 2500,
           temperature: 0.1,
         }),
         stopped,
       ]);
       const parsed = z.object({ response: z.unknown() }).safeParse(response);
       if (!parsed.success) return null;
-      const value = parsed.data.response;
+      let value: unknown = parsed.data.response;
+      if (typeof value === "string") {
+        try {
+          value = JSON.parse(value) as unknown;
+        } catch {
+          return null;
+        }
+      }
+      const sentences = z
+        .object({ summary: z.array(z.string()).length(3) })
+        .safeParse(value);
+      if (sentences.success && typeof value === "object" && value !== null)
+        return {
+          ...value,
+          summary: sentences.data.summary
+            .map((s) => s.trim().replace(/[.!?]+$/, "") + ".")
+            .join(" "),
+        };
       if (typeof value !== "string") return value;
       if (value.length > 200000) return null;
       try {
@@ -95,7 +114,15 @@ export async function analyze(
         },
       });
     feedback = checked.error.issues
-      .map((i) => i.path.join(".") + ": " + i.code)
+      .map(
+        (i) =>
+          i.path.join(".") +
+          ": " +
+          i.code +
+          (i.path[0] === "summary"
+            ? ": write exactly three complete sentences separated by periods and spaces"
+            : ""),
+      )
       .join("; ")
       .slice(0, 2000);
   }

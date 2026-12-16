@@ -27,10 +27,7 @@ export const AnalysisShape = z.strictObject({
   document: z.strictObject({
     fileName: z.string().min(1).max(255),
     pages: z.number().int().min(1).max(MAX_PAGES),
-    language: z
-      .string()
-      .refine((v) => languages.has(v), "ISO 639-1 required")
-      .nullable(),
+    language: z.enum(Array.from(languages)).nullable(),
     type: z.enum(["faktura", "umowa", "oferta", "raport", "inne"]),
     title: text.nullable(),
     date: date.nullable(),
@@ -51,9 +48,7 @@ export const AnalysisShape = z.strictObject({
     .array(
       z.strictObject({
         value: z.number().finite(),
-        currency: z
-          .string()
-          .refine((v) => currencies.has(v), "ISO 4217 required"),
+        currency: z.enum(Array.from(currencies)),
         context: text,
       }),
     )
