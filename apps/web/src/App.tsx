@@ -214,7 +214,7 @@ export function App() {
           </h1>
           <p>
             {t("Wgraj PDF. Otrzymaj krótkie podsumowanie,")}
-            <br className="desktop" />
+            <br className="desktop" />{" "}
             {t("kluczowe informacje i uporządkowane dane.")}
           </p>
           <span className="hero-number" aria-hidden="true">
@@ -420,7 +420,7 @@ export function App() {
         <section className="history">
           <div className="panel-heading">
             <h2>
-              {t("Historia analiz")}
+              {t("Historia analiz")}{" "}
               <span className="muted">/ {history.length}</span>
             </h2>
             {history.length > 0 && (
